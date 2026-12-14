@@ -1,0 +1,17 @@
+{
+  "name": "Binder",
+  "short_name": "Binder",
+  "description": "Swipe through a Pokémon TCG set. Want it, pass, or mark it owned.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#14110e",
+  "theme_color": "#14110e",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
