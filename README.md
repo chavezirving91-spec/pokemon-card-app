@@ -11,9 +11,24 @@ npm install
 npm run dev
 ```
 
-Open the URL Vite prints (usually `http://localhost:5173`) on your phone if the computer and phone are on the same network, or on the computer itself. `npm test` runs the logic tests. `npm run build` then `npm run preview` serves the production build.
+Open the URL Vite prints (usually `http://localhost:5173`) on your phone if the computer and phone are on the same network, or on the computer itself. `npm test` runs the logic tests. `npm run build` then `npm run preview` serves the production build at `http://localhost:4173/pokemon-card-app/` (the production `base` is the GitHub Pages path).
 
 Card data, images, and prices come from the [Pokémon TCG API](https://docs.pokemontcg.io/) v2. It works without a key, at a lower rate limit. To raise the limit, copy `.env.example` to `.env` and set `VITE_POKEMONTCG_API_KEY`, then restart the dev server.
+
+## Open it on your phone (GitHub Pages)
+
+The production build is set up for GitHub Pages at:
+
+https://chavezirving91-spec.github.io/pokemon-card-app/
+
+That path is the repository name, so Vite's production `base` is `/pokemon-card-app/`. Routes stay in the URL hash (`#/set/bw1`), which Pages can host with no extra redirects. `.github/workflows/pages.yml` installs, tests, builds, and deploys `dist` on every push to `main`.
+
+Pages is not on until you flip the source once:
+
+1. Open the repository on GitHub and go to **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions** (leave the workflow as "Deploy GitHub Pages").
+3. If this repository is still private and the Pages settings say private Pages need a paid plan, make the repository public. GitHub's free plan only publishes Pages from a public repository. A private Pages site (paid plan) also asks the phone to be signed in to GitHub.
+4. Push to `main`, or re-run **Deploy GitHub Pages** from the Actions tab. The first green run is the site above.
 
 ## How to use it
 
