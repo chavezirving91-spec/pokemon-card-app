@@ -3,6 +3,7 @@ import { prefetchImages } from "../api";
 import { cardMatchesFilter, headlinePrice, rarityKey, rarityRank } from "../cards";
 import { getSet } from "../catalog";
 import { cardAfter, initialCard } from "../deck";
+import { TAP_SLOP_PX, isCardTap } from "../gesture";
 import { formatAgo, money } from "../format";
 import { useSetCards } from "../hooks";
 import { listsHref, setsHref } from "../routes";
@@ -65,7 +66,16 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
   const profileRef = useRef<HTMLDivElement>(null);
   const locked = useRef(false);
   const mounted = useRef(true);
-  const drag = useRef<{ id: number; x: number; y: number; dx: number; dy: number } | null>(null);
+  const drag = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    dx: number;
+    dy: number;
+    t: number;
+    onCard: boolean;
+    tracking: boolean;
+  } | null>(null);
 
   const initKey = `${setId}|${settings.skipSwiped}|${settings.rarityMode}|${settings.pickedRarities.join(",")}`;
   const ready = cards != null;
@@ -187,9 +197,22 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
     const frame = frameRef.current;
     const stage = stageRef.current;
     if (!frame || !stage) return;
-    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0 };
+    const onCard = target instanceof Element && Boolean(target.closest(".photo-frame.top"));
+    drag.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      dx: 0,
+      dy: 0,
+      t: performance.now(),
+      onCard,
+      tracking: false,
+    };
     stage.setPointerCapture(event.pointerId);
     frame.style.transition = "none";
+    // Pointer events fire immediately on iOS. Swallowing the gesture here keeps the
+    // compatibility click from opening details a second time.
+    event.preventDefault();
   }
 
   function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
@@ -199,6 +222,8 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
     const dy = event.clientY - current.y;
     current.dx = dx;
     current.dy = dy;
+    if (!current.tracking && Math.hypot(dx, dy) < TAP_SLOP_PX) return;
+    current.tracking = true;
     const el = frameRef.current;
     if (!el) return;
     el.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 18}deg)`;
@@ -207,18 +232,31 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
     el.style.setProperty("--o-own", String(Math.max(0, Math.min(1, -dy / 96))));
   }
 
-  function onPointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+  function finishPointer(event: ReactPointerEvent<HTMLDivElement>, cancelled: boolean) {
     const current = drag.current;
     if (!current || current.id !== event.pointerId) return;
     drag.current = null;
-    const { dx, dy } = current;
+    if (cancelled) {
+      snapBack();
+      return;
+    }
+    const { dx, dy, onCard, t } = current;
     const ax = Math.abs(dx);
     const ay = Math.abs(dy);
     if (ay > 72 && ay > ax && dy < 0) void commit("up");
     else if (ax > 84 && ax > ay && dx > 0) void commit("right");
     else if (ax > 84 && ax > ay && dx < 0) void commit("left");
     else if (dy > 64 && dy > ax) revealProfile();
+    else if (onCard && isCardTap(dx, dy, performance.now() - t)) revealProfile();
     else snapBack();
+  }
+
+  function onPointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+    finishPointer(event, false);
+  }
+
+  function onPointerCancel(event: ReactPointerEvent<HTMLDivElement>) {
+    finishPointer(event, true);
   }
 
   function onUndo() {
@@ -351,7 +389,7 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
-              onPointerCancel={onPointerUp}
+              onPointerCancel={onPointerCancel}
             >
               <div className="stack" data-testid="card-stack">
                 {nextCard && (
@@ -376,7 +414,10 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
                   <span className="stamp stamp-own">Own</span>
                   {decision && <span className={`ribbon ribbon-${decision.status}`}>{ribbonLabel(decision.status)}</span>}
                   {!settings.seenSwipeHint && !decision && (
-                    <p className="coach">Right want · left pass · up own</p>
+                    <p className="coach">
+                      Right want · left pass · up own
+                      <span>Tap card for details</span>
+                    </p>
                   )}
                 </div>
               </div>
