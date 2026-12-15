@@ -43,6 +43,27 @@ export function setProgress(
   };
 }
 
+export function combineProgress(parts: SetProgress[]): SetProgress {
+  let reviewed = 0;
+  let total = 0;
+  let owned = 0;
+  let wanted = 0;
+  for (const part of parts) {
+    reviewed += part.reviewed;
+    total += part.total;
+    owned += part.owned;
+    wanted += part.wanted;
+  }
+  return {
+    reviewed,
+    total,
+    reviewedPct: percentComplete(reviewed, total),
+    owned,
+    wanted,
+    ownedPct: wanted === 0 ? null : percentComplete(owned, wanted),
+  };
+}
+
 export function reviewedLabel(progress: SetProgress): string {
   return `Reviewed ${progress.reviewedPct}% · ${progress.reviewed}/${progress.total}`;
 }

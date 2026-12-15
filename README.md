@@ -39,15 +39,9 @@ Pages is not on until you flip the source once:
 
 Holos+ keeps holos, ultras, secret rares, and cards that are only sold as holofoil (Radiant Collection, Dragon Vault). New only hides cards you've already swiped. Both stick on this phone.
 
-## Add another era
+## Eras
 
-Set IDs are not guessed. Query the API, then edit `src/catalog.ts`:
-
-```bash
-curl 'https://api.pokemontcg.io/v2/sets?q=series:"XY"&orderBy=releaseDate&pageSize=250'
-```
-
-Paste the sets into that era's `sets` array (same shape as the Black & White entries) and set `enabled: true`. The set picker, swiper, prices, and progress all read from `enabledSets()`.
+Black & White stays as the verified list in `src/catalog.ts`. XY and Sun & Moon are loaded from the Pokémon TCG API (`series:"XY"` and `series:"Sun & Moon"`) when you open the app, then cached on the phone. Cards for a set are still fetched only when you open that set. Sword & Shield, Scarlet & Violet, and Mega Evolution are not loaded yet.
 
 ## Backup shape
 

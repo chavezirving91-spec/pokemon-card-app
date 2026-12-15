@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { compareCardNumber, formatCardNumber, headlinePrice, sumHeadlines } from "../cards";
 import { enabledSets, getSet } from "../catalog";
+import { useEraCatalog } from "../eraSets";
 import { money } from "../format";
 import { ownedLabel, setProgress } from "../progress";
 import { useSets } from "../hooks";
@@ -35,7 +36,8 @@ export function ListsScreen({ tab }: { tab: Tab }) {
   }, [decisions, tab]);
 
   const { byId, loadingIds, errors, reload } = useSets(setIds);
-  const catalog = enabledSets();
+  const remote = useEraCatalog();
+  const catalog = [...remote.sm, ...remote.xy, ...enabledSets()];
   const setOrder = useMemo(() => new Map(catalog.map((set, index) => [set.id, index])), [catalog]);
 
   const cardIndex = useMemo(() => {

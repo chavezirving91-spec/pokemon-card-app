@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointer
 import { prefetchImages } from "../api";
 import { cardMatchesFilter, headlinePrice, rarityKey, rarityRank } from "../cards";
 import { getSet } from "../catalog";
+import { useEraCatalog } from "../eraSets";
 import { cardAfter, initialCard } from "../deck";
 import { TAP_SLOP_PX, isCardTap } from "../gesture";
 import { formatAgo, money } from "../format";
@@ -44,6 +45,7 @@ function vibrate(status: Status) {
 
 export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId: string | null }) {
   const known = getSet(setId);
+  const eras = useEraCatalog();
   const { cards, loading, error, stale, savedAt, reload } = useSetCards(setId);
   const { decisions, settings, setStatus, undo, updateSettings, canUndo } = useBinder();
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -289,8 +291,13 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
     return (
       <div className="screen swipe-screen">
         <p className="end-copy">
-          That set isn't in this version of Binder.{" "}
-          <a href={setsHref()}>Back to sets</a>
+          {eras.loading ? (
+            "Opening this set…"
+          ) : (
+            <>
+              That set isn't in this version of Binder. <a href={setsHref()}>Back to sets</a>
+            </>
+          )}
         </p>
       </div>
     );

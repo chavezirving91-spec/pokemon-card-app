@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSetReviewed, ownedLabel, percentComplete, reviewedLabel, setProgress } from "./progress";
+import { combineProgress, isSetReviewed, ownedLabel, percentComplete, reviewedLabel, setProgress } from "./progress";
 import type { DecisionRecord } from "./types";
 
 function decide(setId: string, status: DecisionRecord["status"], count: number, prefix: string): Record<string, DecisionRecord> {
@@ -53,6 +53,24 @@ describe("setProgress", () => {
     expect(progress.reviewedPct).toBe(100);
     expect(isSetReviewed(progress)).toBe(true);
     expect(ownedLabel(progress)).toBe("No wants yet");
+  });
+
+  it("adds per-set counts into an era total", () => {
+    const first = setProgress(decide("xy1", "own", 2, "a"), 100, "xy1");
+    const second = setProgress(
+      { ...decide("xy2", "want", 2, "b"), ...decide("xy2", "pass", 8, "c") },
+      100,
+      "xy2",
+    );
+    const era = combineProgress([first, second]);
+    expect(era.reviewed).toBe(12);
+    expect(era.total).toBe(200);
+    expect(era.reviewedPct).toBe(6);
+    expect(era.owned).toBe(2);
+    expect(era.wanted).toBe(4);
+    expect(era.ownedPct).toBe(50);
+    expect(reviewedLabel(era)).toBe("Reviewed 6% · 12/200");
+    expect(ownedLabel(era)).toBe("Owned 2/4 wanted · 50%");
   });
 
   it("treats an owned card as wanted", () => {

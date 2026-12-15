@@ -1,3 +1,4 @@
+import { findRemoteSet } from "./eraSets";
 import type { EraDefinition, SetDefinition } from "./types";
 
 /**
@@ -5,10 +6,8 @@ import type { EraDefinition, SetDefinition } from "./types";
  * https://api.pokemontcg.io/v2/sets?q=series:"Black & White"
  * on 2026-12-14. Totals include secret rares. Legendary Treasures (bw11)
  * total 140 includes the Radiant Collection (RC1 onward).
- *
- * To add a later era, query the same endpoint for that series, paste the
- * verified sets into the matching block, and set `enabled: true`.
- * Swiping, prices, and lists all read from `enabledSets()`.
+ * This list stays fixed. XY and Sun & Moon are loaded from the API
+ * in `eraSets.ts` and are not pasted here.
  */
 function set(
   id: string,
@@ -49,8 +48,8 @@ const BLACK_AND_WHITE: SetDefinition[] = [
 
 export const ERAS: EraDefinition[] = [
   { id: "bw", name: "Black & White", enabled: true, sets: BLACK_AND_WHITE },
-  { id: "xy", name: "XY", enabled: false, sets: [] },
-  { id: "sm", name: "Sun & Moon", enabled: false, sets: [] },
+  { id: "xy", name: "XY", enabled: true, sets: [] },
+  { id: "sm", name: "Sun & Moon", enabled: true, sets: [] },
   { id: "swsh", name: "Sword & Shield", enabled: false, sets: [] },
   { id: "sv", name: "Scarlet & Violet", enabled: false, sets: [] },
   { id: "me", name: "Mega Evolution", enabled: false, sets: [] },
@@ -65,7 +64,7 @@ export function enabledSets(): SetDefinition[] {
 }
 
 export function getSet(id: string): SetDefinition | undefined {
-  return enabledSets().find((setDef) => setDef.id === id);
+  return enabledSets().find((setDef) => setDef.id === id) ?? findRemoteSet(id);
 }
 
 export function laterEraNames(): string[] {
