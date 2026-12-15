@@ -34,7 +34,7 @@ Pages is not on until you flip the source once:
 
 1. Pick a set.
 2. Swipe the card art, or use the Pass, Own, and Want buttons. Undo puts the last change back.
-3. Open Lists for the wishlist total, per-set progress (`Owned 12/115, Want 8`), and to move a card between lists.
+3. Open Lists for the wishlist total, per-set progress (`Reviewed 42% · 48/115`, `Owned 3/12 wanted · 25%`), and to move a card between lists.
 4. Export writes `binder-YYYY-MM-DD.json`. Import can replace your lists or merge into them.
 
 Holos+ keeps holos, ultras, secret rares, and cards that are only sold as holofoil (Radiant Collection, Dragon Vault). New only hides cards you've already swiped. Both stick on this phone.

@@ -158,17 +158,33 @@ a { color: inherit; }
   color: var(--gold-deep);
   font-weight: 700;
 }
-.set-sub, .set-progress { margin: 6px 0 0; font-size: 0.86rem; color: #4e463d; }
-.set-progress { font-weight: 650; color: var(--ink); }
+.set-sub { margin: 6px 0 0; font-size: 0.86rem; color: #4e463d; }
+.set-card.is-done {
+  background: linear-gradient(180deg, #f8f4ea 0%, #efe4cf 100%);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(138, 106, 50, 0.5);
+}
+.done-mark {
+  margin-left: 8px;
+  color: #1f7a4d;
+  letter-spacing: 0.04em;
+  font-size: 0.68rem;
+}
+
+.set-stats { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+.set-stat { margin: 0; font-size: 0.82rem; font-weight: 650; color: var(--ink); line-height: 1.25; }
+.set-stat.quiet { font-weight: 600; color: #5c534a; }
 
 .meter {
-  margin-top: 8px;
-  height: 5px;
+  margin-top: 4px;
+  height: 4px;
   border-radius: 99px;
   background: rgba(27, 23, 20, 0.1);
   overflow: hidden;
 }
-.meter span { display: block; height: 100%; background: var(--want); border-radius: inherit; }
+.meter span { display: block; height: 100%; width: 0; border-radius: inherit; }
+.meter.reviewed span { background: #8a6a32; }
+.meter.reviewed.complete span { background: #1f7a4d; }
+.meter.owned span { background: #2a5f8a; }
 
 .filters {
   display: flex;

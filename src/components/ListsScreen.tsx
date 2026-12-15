@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { compareCardNumber, formatCardNumber, headlinePrice, sumHeadlines } from "../cards";
 import { enabledSets, getSet } from "../catalog";
 import { money } from "../format";
+import { ownedLabel, setProgress } from "../progress";
 import { useSets } from "../hooks";
 import { listsHref, setsHref, swipeHref, type Tab } from "../routes";
 import { countStatuses } from "../storage";
@@ -137,26 +138,19 @@ export function ListsScreen({ tab }: { tab: Tab }) {
         <div className="set-chips" role="list">
           <button type="button" aria-pressed={focusSet === "all"} onClick={() => setFocusSet("all")}>
             <b>All sets</b>
-            <span>
-              Owned {countStatuses(decisions).own}, Want {countStatuses(decisions).want}
-            </span>
+            <span>{ownedLabel(setProgress(decisions, 0))}</span>
           </button>
-          {catalog.map((set) => {
-            const counts = countStatuses(decisions, set.id);
-            return (
-              <button
-                key={set.id}
-                type="button"
-                aria-pressed={focusSet === set.id}
-                onClick={() => setFocusSet((current) => (current === set.id ? "all" : set.id))}
-              >
-                <b>{set.ptcgoCode}</b>
-                <span>
-                  Owned {counts.own}/{set.total}, Want {counts.want}
-                </span>
-              </button>
-            );
-          })}
+          {catalog.map((set) => (
+            <button
+              key={set.id}
+              type="button"
+              aria-pressed={focusSet === set.id}
+              onClick={() => setFocusSet((current) => (current === set.id ? "all" : set.id))}
+            >
+              <b>{set.ptcgoCode}</b>
+              <span>{ownedLabel(setProgress(decisions, set.total, set.id))}</span>
+            </button>
+          ))}
         </div>
 
         <div className="sorts" role="group" aria-label="Sort">
@@ -290,15 +284,12 @@ function GroupedRows({ rows, onOpen }: { rows: Card[]; onOpen: (id: string) => v
     <div className="groups">
       {groups.map((group) => {
         const set = getSet(group.setId);
-        const counts = countStatuses(decisions, group.setId);
-        const size = set?.total ?? group.cards.length;
+        const progress = setProgress(decisions, set?.total ?? group.cards.length, group.setId);
         return (
           <section key={group.setId}>
             <h3>
               {set?.name ?? group.setId}
-              <span>
-                Owned {counts.own}/{size}, Want {counts.want}
-              </span>
+              <span>{ownedLabel(progress)}</span>
             </h3>
             <div className="rows">
               {group.cards.map((card) => (

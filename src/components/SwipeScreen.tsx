@@ -7,7 +7,7 @@ import { TAP_SLOP_PX, isCardTap } from "../gesture";
 import { formatAgo, money } from "../format";
 import { useSetCards } from "../hooks";
 import { listsHref, setsHref } from "../routes";
-import { countStatuses } from "../storage";
+import { ownedLabel, setProgress } from "../progress";
 import { useBinder } from "../state";
 import type { Card, Status } from "../types";
 import { IconBack, IconDetails, IconLists, IconOwn, IconPass, IconUndo, IconWant } from "./Icons";
@@ -295,8 +295,7 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
     );
   }
 
-  const counts = countStatuses(decisions, setId);
-  const size = cards?.length || known.total;
+  const owned = ownedLabel(setProgress(decisions, known.total, setId));
   const remaining = settings.skipSwiped
     ? ordered.filter((item) => !decisions[item.id] || item.id === currentId).length
     : currentId
@@ -316,7 +315,7 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
         <div className="topbar-title">
           <h1>{known.name}</h1>
           <p>
-            Owned {counts.own}/{size}, Want {counts.want}
+            {owned}
             {remaining > 0 ? ` · ${remaining} left` : ""}
           </p>
         </div>
