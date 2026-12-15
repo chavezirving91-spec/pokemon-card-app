@@ -1,5 +1,6 @@
 import { getSet } from "../catalog";
 import { formatCardNumber, headlinePrice, isPokemon, isRadiant, orderedVariants, variantLabel } from "../cards";
+import { peakPhrase, valueSignal } from "../value";
 import { formatApiDate, money } from "../format";
 import type { Card, PricePoint } from "../types";
 import { Pips } from "./Pips";
@@ -10,6 +11,7 @@ function priceText(value: number | null): string {
 
 export function Profile({ card }: { card: Card }) {
   const headline = headlinePrice(card);
+  const signal = valueSignal(card);
   const row = headline ? card.tcgplayer?.prices[headline.variant] : undefined;
   const variants = orderedVariants(card);
   const release = formatApiDate(card.set.releaseDate);
@@ -41,6 +43,11 @@ export function Profile({ card }: { card: Card }) {
             ? `TCGplayer ${headline.kind} · ${headline.variantLabel}`
             : "TCGplayer hasn't posted a price for this printing."}
         </p>
+        {signal && (signal.tier || signal.sleeper) && (
+          <p className="fine" data-testid="peak-price">
+            Highest printing · {peakPhrase(signal)}
+          </p>
+        )}
         {row && (
           <div className="vitals">
             <Vital label="Low" value={priceText(row.low)} />

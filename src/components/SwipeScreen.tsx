@@ -8,6 +8,7 @@ import { formatAgo, money } from "../format";
 import { useSetCards } from "../hooks";
 import { listsHref, setsHref } from "../routes";
 import { ownedLabel, setProgress } from "../progress";
+import { valueSignal } from "../value";
 import { useBinder } from "../state";
 import type { Card, Status } from "../types";
 import { IconBack, IconDetails, IconLists, IconOwn, IconPass, IconUndo, IconWant } from "./Icons";
@@ -412,6 +413,7 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
                   <span className="stamp stamp-pass">Pass</span>
                   <span className="stamp stamp-own">Own</span>
                   {decision && <span className={`ribbon ribbon-${decision.status}`}>{ribbonLabel(decision.status)}</span>}
+                  <ValueMarks card={card} />
                   {!settings.seenSwipeHint && !decision && (
                     <p className="coach">
                       Right want · left pass · up own
@@ -553,6 +555,23 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function ValueMarks({ card }: { card: Card }) {
+  const signal = valueSignal(card);
+  if (!signal || (!signal.tier && !signal.sleeper)) return null;
+  const tierLabel = signal.tier === "chase" ? "$$$ Chase" : signal.tier === "double" ? "$$" : signal.tier === "dollar" ? "$" : null;
+  return (
+    <div className="value-marks" data-testid="value-badge">
+      {tierLabel && (
+        <span className={`value-badge tier-${signal.tier}`}>
+          <span>{tierLabel}</span>
+          <span className="value-price">{money(signal.amount)}</span>
+        </span>
+      )}
+      {signal.sleeper && <span className="sleeper-tag">Sleeper</span>}
     </div>
   );
 }
