@@ -575,7 +575,7 @@ function ValueMarks({ card }: { card: Card }) {
       {tierLabel && (
         <span className={`value-badge tier-${signal.tier}`}>
           <span>{tierLabel}</span>
-          <span className="value-price">{money(signal.amount)}</span>
+          <span className="value-price">Raw {money(signal.amount)}</span>
         </span>
       )}
       {signal.sleeper && <span className="sleeper-tag">Sleeper</span>}

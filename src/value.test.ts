@@ -65,7 +65,7 @@ describe("value tiers", () => {
       tier: "dollar",
       sleeper: true,
     });
-    expect(peakPhrase(signal!)).toBe("Reverse holo $12.00");
+    expect(peakPhrase(signal!)).toBe("Reverse holo raw $12.00");
   });
 
   it("falls back to the highest mid when no variant has a market", () => {
@@ -76,7 +76,17 @@ describe("value tiers", () => {
       }),
     );
     expect(signal).toMatchObject({ variant: "holofoil", kind: "mid", amount: 8.5, tier: "dollar", sleeper: true });
-    expect(peakPhrase(signal!)).toBe("Holofoil mid $8.50");
+    expect(peakPhrase(signal!)).toBe("Holofoil raw mid $8.50");
+  });
+
+  it("ignores the high listing, even when it is far above market", () => {
+    const signal = valueSignal(
+      priced("Common", {
+        normal: { low: 0.5, mid: 1, high: 800, market: 4 },
+        reverseHolofoil: { low: 1, mid: 2, high: 900, market: null },
+      }),
+    );
+    expect(signal).toMatchObject({ variant: "normal", kind: "market", amount: 4, tier: null, sleeper: true });
   });
 
   it("shows no badge when prices are missing", () => {

@@ -64,8 +64,10 @@ export type Card = {
     updatedAt: string | null;
     trend: number | null;
     average: number | null;
+    avg30: number | null;
     low: number | null;
     reverseTrend: number | null;
+    reverseAvg30: number | null;
   } | null;
 };
 

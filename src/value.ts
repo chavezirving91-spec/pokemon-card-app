@@ -65,8 +65,8 @@ export function valueSignal(card: Card): ValueSignal | null {
   };
 }
 
-/** Which variant set the badge, e.g. "Reverse holo $12.00". */
+/** Which printing set the badge, e.g. "Reverse holo raw $12.00". */
 export function peakPhrase(signal: ValueSignal): string {
   const price = money(signal.amount);
-  return signal.kind === "mid" ? `${signal.variantLabel} mid ${price}` : `${signal.variantLabel} ${price}`;
+  return signal.kind === "mid" ? `${signal.variantLabel} raw mid ${price}` : `${signal.variantLabel} raw ${price}`;
 }

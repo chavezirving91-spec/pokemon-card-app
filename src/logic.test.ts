@@ -199,7 +199,10 @@ describe("normalize", () => {
           rarity: "Rare Holo",
           images: { small: "https://images.pokemontcg.io/bw1/6.png", large: "https://images.pokemontcg.io/bw1/6_hires.png" },
           tcgplayer: { url: "https://prices.pokemontcg.io/tcgplayer/bw1-6", updatedAt: "2026/10/15", prices: { holofoil: { low: 1, mid: 2, high: 5, market: 2.4 } } },
-          cardmarket: { updatedAt: "2026/07/01", prices: { trendPrice: 1.2, averageSellPrice: 1, lowPrice: 0.4, reverseHoloTrend: 0 } },
+          cardmarket: {
+            updatedAt: "2026/07/01",
+            prices: { trendPrice: 1.2, averageSellPrice: 1, avg30: 0.9, lowPrice: 0.4, reverseHoloTrend: 0, reverseHoloAvg30: 1.5 },
+          },
         },
         set,
       )!,
@@ -208,7 +211,9 @@ describe("normalize", () => {
     expect(normalized.abilities[0].name).toBe("Royal Heal");
     expect(normalized.attacks[0].cost).toEqual(["Grass", "Colorless"]);
     expect(normalized.cardmarket?.trend).toBe(1.2);
+    expect(normalized.cardmarket?.avg30).toBe(0.9);
     expect(normalized.cardmarket?.reverseTrend).toBeNull();
+    expect(normalized.cardmarket?.reverseAvg30).toBe(1.5);
     expect(headlinePrice(normalized)?.amount).toBe(2.4);
   });
 });

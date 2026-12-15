@@ -60,7 +60,7 @@ Black & White stays as the verified list in `src/catalog.ts`. XY and Sun & Moon 
 
 ## Limitations
 
-- Prices are whatever pokemontcg.io last stored. Some cards have no TCGplayer or Cardmarket price. The wishlist total uses TCGplayer market (mid, then low, if market is missing) for the usual printing: holofoil on holos and holo-only cards, otherwise the normal printing. Reverse holos are shown on the card and left out of the total. Cardmarket is in euros and is also left out of the total. TCGplayer "high" is the top listing and can be far above market.
+- Prices are whatever pokemontcg.io last stored. Raw prices are TCGplayer market, low, and mid. The single highest listing (`high`) is not shown. The swipe badge uses the highest market across printings, or mid when market is missing, and labels it Raw. The wishlist total still uses market (then mid, then low) for the usual printing: holofoil on holos and holo-only cards, otherwise the normal printing. Cardmarket trend and 30-day average are a euro reference when the API sends them. Graded prices are links to PriceCharting and eBay sold listings, not numbers Binder loads.
 - A set is cached on the phone for 18 hours so the next visit opens immediately. Refresh prices from the rarity sheet, or from a failed row on the lists screen.
 - Without an API key the free rate limit applies, and the API sometimes returns 500/502. The app retries, and a set you already opened still works offline from the cache.
 - A few cards have no rarity in the API (some Dragon Vault trainers). Promo numbers are irregular (`BW01`, `BW004`) and sort by the digits at the end.

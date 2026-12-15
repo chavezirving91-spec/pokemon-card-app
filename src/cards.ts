@@ -269,8 +269,10 @@ export function normalizeCard(raw: unknown, fallbackSet: CardSet): Card | null {
           updatedAt: asText(cmRaw?.updatedAt) || null,
           trend: positive(cmPrices.trendPrice),
           average: positive(cmPrices.averageSellPrice),
+          avg30: positive(cmPrices.avg30),
           low: positive(cmPrices.lowPrice),
           reverseTrend: positive(cmPrices.reverseHoloTrend),
+          reverseAvg30: positive(cmPrices.reverseHoloAvg30),
         }
       : null,
   };
