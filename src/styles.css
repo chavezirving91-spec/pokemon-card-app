@@ -11,7 +11,6 @@
   --own: #2a5f8a;
   --line: rgba(27, 23, 20, 0.12);
   --muted: #6d645b;
-  --card-h: clamp(200px, calc(100dvh - 492px), 348px);
   color-scheme: dark;
 }
 
@@ -57,6 +56,11 @@ a { color: inherit; }
   display: flex;
   flex-direction: column;
   min-height: 0;
+}
+
+.swipe-screen {
+  height: 100dvh;
+  max-height: 100dvh;
 }
 
 .scroll {
@@ -172,6 +176,15 @@ a { color: inherit; }
   padding: 0 12px 8px;
   overflow-x: auto;
 }
+.swipe-screen .topbar {
+  padding: calc(4px + env(safe-area-inset-top)) 12px 2px;
+}
+.swipe-screen .filters {
+  padding: 0 12px 4px;
+}
+.swipe-screen .filters button {
+  padding: 5px 12px;
+}
 .filters button, .sorts button, .set-chips button {
   border: 1px solid rgba(244, 239, 230, 0.16);
   background: transparent;
@@ -189,24 +202,36 @@ a { color: inherit; }
 }
 .filters .switch { margin-left: auto; }
 
-.stage { padding: 2px 18px 0; }
+.stage {
+  container-type: size;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 100%;
+  padding: 4px 3%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
 .stack {
   position: relative;
-  height: var(--card-h);
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
+  aspect-ratio: 63 / 88;
+  /* About 94% of the phone once stage padding is included. Height wins on short screens so the card stays fully in the swipe window. */
+  width: min(100%, calc(100cqh * 63 / 88));
+  max-height: 100%;
 }
 .photo-frame {
-  height: 100%;
-  width: auto;
-  aspect-ratio: 63 / 88;
-  max-width: 100%;
+  position: absolute;
+  inset: 0;
   border-radius: 16px;
+  overflow: hidden;
 }
 .photo-frame img {
   width: 100%;
   height: 100%;
+  max-width: none;
   object-fit: contain;
   border-radius: 14px;
   pointer-events: none;
@@ -214,21 +239,21 @@ a { color: inherit; }
   -webkit-user-drag: none;
 }
 .photo-frame.under {
-  position: absolute;
-  inset: auto;
-  height: 100%;
-  transform: translateY(8px) scale(0.955);
+  transform: translateY(10px) scale(0.96);
   opacity: 0.45;
   filter: saturate(0.7) brightness(0.75);
 }
 .photo-frame.top {
-  position: relative;
   z-index: 1;
-  touch-action: none;
-  cursor: grab;
   filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.45));
 }
-.photo-frame.skeleton { width: min(72vw, 280px); height: 100%; border-radius: 16px; }
+.photo-frame.skeleton { border-radius: 16px; }
+
+.filters button.details {
+  color: var(--gold);
+  border-color: rgba(240, 215, 162, 0.5);
+}
+.filters button.details:disabled { opacity: 0.4; }
 
 .stamp {
   position: absolute;
@@ -286,15 +311,18 @@ a { color: inherit; }
 .ribbon-own { background: var(--own); }
 .ribbon-pass { background: #6d3a34; }
 
+.profile-slot {
+  min-height: 100%;
+}
 .profile {
   position: relative;
   z-index: 2;
-  margin-top: -16px;
+  margin-top: 0;
   background: var(--paper);
   color: var(--ink);
   border-radius: 28px 28px 0 0;
   padding: 18px 18px 32px;
-  min-height: 46%;
+  min-height: 100%;
 }
 
 .kicker {
@@ -444,7 +472,7 @@ a { color: inherit; }
   justify-content: center;
   align-items: flex-end;
   gap: 12px;
-  padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+  padding: 4px 10px calc(6px + env(safe-area-inset-bottom));
   background: linear-gradient(180deg, rgba(20, 17, 14, 0), var(--stage) 28%);
 }
 .act {

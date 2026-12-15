@@ -61,6 +61,8 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const frameRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const profileRef = useRef<HTMLDivElement>(null);
   const locked = useRef(false);
   const mounted = useRef(true);
   const drag = useRef<{ id: number; x: number; y: number; dx: number; dy: number } | null>(null);
@@ -172,13 +174,22 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
     el.style.setProperty("--o-own", "0");
   }
 
+  function revealProfile() {
+    snapBack();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    profileRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }
+
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (locked.current || event.button !== 0) return;
-    const el = frameRef.current;
-    if (!el) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest("button, a")) return;
+    const frame = frameRef.current;
+    const stage = stageRef.current;
+    if (!frame || !stage) return;
     drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0 };
-    el.setPointerCapture(event.pointerId);
-    el.style.transition = "none";
+    stage.setPointerCapture(event.pointerId);
+    frame.style.transition = "none";
   }
 
   function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
@@ -206,6 +217,7 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
     if (ay > 72 && ay > ax && dy < 0) void commit("up");
     else if (ax > 84 && ax > ay && dx > 0) void commit("right");
     else if (ax > 84 && ax > ay && dx < 0) void commit("left");
+    else if (dy > 64 && dy > ax) revealProfile();
     else snapBack();
   }
 
@@ -236,7 +248,7 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
 
   if (!known) {
     return (
-      <div className="screen">
+      <div className="screen swipe-screen">
         <p className="end-copy">
           That set isn't in this version of Binder.{" "}
           <a href={setsHref()}>Back to sets</a>
@@ -258,7 +270,7 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
   const finished = cards != null && !card && !showSkeleton && !error;
 
   return (
-    <div className="screen">
+    <div className="screen swipe-screen">
       <header className="topbar">
         <a className="icon-btn" href={setsHref()} aria-label="All sets">
           <IconBack />
@@ -289,6 +301,9 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
         <button type="button" aria-pressed={settings.rarityMode === "pick"} onClick={() => setSheetOpen(true)}>
           Rarity
         </button>
+        <button type="button" className="details" data-testid="card-details" onClick={revealProfile} disabled={!card}>
+          Details
+        </button>
         <button
           type="button"
           className="switch"
@@ -307,15 +322,17 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
 
       <div className="scroll" data-testid="swipe-scroll">
         {showSkeleton && (
-          <div className="stage">
-            <div className="stack">
-              <div className="photo-frame skeleton" />
+          <>
+            <div className="stage">
+              <div className="stack">
+                <div className="photo-frame skeleton" />
+              </div>
             </div>
             <div className="profile">
               <div className="skel-line" />
               <div className="skel-price" />
             </div>
-          </div>
+          </>
         )}
 
         {!showSkeleton && error && !cards && (
@@ -330,26 +347,27 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
 
         {card && (
           <>
-            <div className="stage">
-              <div className="stack">
+            <div
+              className="stage"
+              data-testid="swipe-stage"
+              ref={stageRef}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+            >
+              <div className="stack" data-testid="card-stack">
                 {nextCard && (
                   <div className="photo-frame under" aria-hidden="true">
-                    <img src={nextCard.images.large} alt="" />
+                    <img src={nextCard.images.large || nextCard.images.small} alt="" />
                   </div>
                 )}
-                <div
-                  key={card.id}
-                  ref={frameRef}
-                  className="photo-frame top"
-                  onPointerDown={onPointerDown}
-                  onPointerMove={onPointerMove}
-                  onPointerUp={onPointerUp}
-                  onPointerCancel={onPointerUp}
-                >
+                <div key={card.id} ref={frameRef} className="photo-frame top" data-testid="card-frame">
                   <img
                     src={card.images.large || card.images.small}
                     alt={`${card.name}, ${card.set.name}`}
                     draggable={false}
+                    decoding="async"
                     fetchPriority="high"
                     onError={(event) => {
                       const img = event.currentTarget;
@@ -366,7 +384,9 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
                 </div>
               </div>
             </div>
-            <Profile card={card} />
+            <div className="profile-slot" ref={profileRef}>
+              <Profile card={card} />
+            </div>
           </>
         )}
 
