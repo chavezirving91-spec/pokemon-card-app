@@ -46,6 +46,16 @@ export function IconOwn({ size = 26 }: IconProps) {
   );
 }
 
+export function IconDetails({ size = 22 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M12 11.2V16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="12" cy="8.2" r="1.1" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function IconUndo({ size = 22 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">

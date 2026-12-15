@@ -9,7 +9,7 @@ import { listsHref, setsHref } from "../routes";
 import { countStatuses } from "../storage";
 import { useBinder } from "../state";
 import type { Card, Status } from "../types";
-import { IconBack, IconLists, IconOwn, IconPass, IconUndo, IconWant } from "./Icons";
+import { IconBack, IconDetails, IconLists, IconOwn, IconPass, IconUndo, IconWant } from "./Icons";
 import { Profile } from "./Profile";
 
 const SPARKS: Array<[number, number]> = [
@@ -301,9 +301,6 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
         <button type="button" aria-pressed={settings.rarityMode === "pick"} onClick={() => setSheetOpen(true)}>
           Rarity
         </button>
-        <button type="button" className="details" data-testid="card-details" onClick={revealProfile} disabled={!card}>
-          Details
-        </button>
         <button
           type="button"
           className="switch"
@@ -434,6 +431,12 @@ export function SwipeScreen({ setId, focusCardId }: { setId: string; focusCardId
             <IconUndo />
           </span>
           <span>Undo</span>
+        </button>
+        <button type="button" className="act details" disabled={!card} onClick={revealProfile} data-testid="card-details">
+          <span className="circle">
+            <IconDetails />
+          </span>
+          <span>Details</span>
         </button>
         <button type="button" className="act own" disabled={!card} onClick={() => void commit("up")} data-testid="own">
           <span className="circle">
